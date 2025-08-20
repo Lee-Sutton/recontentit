@@ -1,29 +1,7 @@
 <template>
-  <div class="h-full bg-white dark:bg-gray-900 flex flex-col" style="width: 280px;">
-    <!-- Header -->
-    <div class="p-6 pb-8">
-      <!-- Logo -->
-      <div class="flex items-center gap-3 mb-8">
-        <div class="w-8 h-8 bg-black dark:bg-white rounded-lg flex items-center justify-center">
-          <span class="text-white dark:text-black font-bold text-sm">R</span>
-        </div>
-        <span class="text-lg font-semibold text-gray-900 dark:text-white">ReContentIt</span>
-      </div>
-
-      <!-- Search -->
-      <div class="relative">
-        <i class="pi pi-search absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 text-sm"></i>
-        <InputText
-          v-model="searchQuery"
-          placeholder="Search"
-          class="w-full pl-10 py-2 text-sm bg-gray-50 dark:bg-gray-800 border-0 rounded-lg"
-          style="background: #f8f9fa !important;"
-        />
-      </div>
-    </div>
-
+  <div class="h-full flex flex-col">
     <!-- Navigation Menu -->
-    <div class="flex-1 overflow-y-auto px-3">
+    <div class="flex-1 overflow-y-auto px-3 pt-8">
       <!-- Primary Navigation -->
       <nav class="space-y-1">
         <!-- Home Section -->
@@ -31,43 +9,67 @@
           <button
             v-for="item in primaryMenuItems"
             :key="item.key"
-            class="w-full flex items-center justify-between px-3 py-2.5 text-sm font-medium rounded-lg transition-colors duration-200"
+            class="w-full flex items-center rounded-lg transition-all duration-200 sidebar-item"
             :class="[
+              collapsed ? 'justify-center px-3 py-3' : 'justify-between px-3 py-2.5',
               item.key === activeItem ?
                 'bg-gray-100 dark:bg-gray-800 text-gray-900 dark:text-white' :
-                'text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800 hover:text-gray-900 dark:hover:text-white'
+                'text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800 hover:text-gray-900 dark:hover:text-white hover:shadow-sm'
             ]"
             @click="setActiveItem(item.key)"
+            :title="collapsed ? item.label : ''"
           >
-            <div class="flex items-center gap-3">
+            <div :class="['flex items-center', collapsed ? '' : 'gap-3']">
               <i :class="[item.icon, 'text-base']"></i>
-              <span>{{ item.label }}</span>
+              <span v-if="!collapsed" class="text-sm font-medium">{{ item.label }}</span>
             </div>
-            <Badge v-if="item.badge" :value="item.badge" severity="secondary" class="text-xs" />
-            <i v-if="item.hasSubmenu" class="pi pi-chevron-down text-xs"></i>
+            <div v-if="!collapsed" class="flex items-center gap-2">
+              <Badge v-if="item.badge" :value="item.badge" severity="secondary" class="text-xs" />
+              <i v-if="item.hasSubmenu" class="pi pi-chevron-down text-xs"></i>
+            </div>
           </button>
         </div>
 
-        <!-- Your Networks Section -->
-        <div>
+        <!-- Starred Section (only show when expanded) -->
+        <div v-if="!collapsed">
           <div class="px-3 mb-3">
             <div class="flex items-center justify-between">
-              <h3 class="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">Your Networks</h3>
+              <h3 class="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">Starred</h3>
+              <i class="pi pi-chevron-down text-xs text-gray-400"></i>
+            </div>
+          </div>
+
+          <div class="space-y-1 mb-6">
+            <button
+              v-for="starred in starredItems"
+              :key="starred.key"
+              class="w-full flex items-center gap-3 px-3 py-2.5 text-sm rounded-lg transition-all duration-200 text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800 hover:text-gray-900 dark:hover:text-white hover:shadow-sm sidebar-item"
+              @click="setActiveItem(starred.key)"
+            >
+              <span class="text-sm">{{ starred.icon }}</span>
+              <span>{{ starred.label }}</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Management Section (only show when expanded) -->
+        <div v-if="!collapsed">
+          <div class="px-3 mb-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">Management</h3>
               <i class="pi pi-chevron-down text-xs text-gray-400"></i>
             </div>
           </div>
 
           <div class="space-y-1">
             <button
-              v-for="network in networkItems"
-              :key="network.key"
-              class="w-full flex items-center gap-3 px-3 py-2.5 text-sm rounded-lg transition-colors duration-200 text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800 hover:text-gray-900 dark:hover:text-white"
-              @click="setActiveItem(network.key)"
+              v-for="mgmt in managementItems"
+              :key="mgmt.key"
+              class="w-full flex items-center gap-3 px-3 py-2.5 text-sm rounded-lg transition-all duration-200 text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800 hover:text-gray-900 dark:hover:text-white hover:shadow-sm sidebar-item"
+              @click="setActiveItem(mgmt.key)"
             >
-              <div class="w-5 h-5 rounded-full flex items-center justify-center text-xs font-bold" :style="{ backgroundColor: network.color }">
-                {{ network.initial }}
-              </div>
-              <span>{{ network.label }}</span>
+              <span class="text-sm">{{ mgmt.icon }}</span>
+              <span>{{ mgmt.label }}</span>
             </button>
           </div>
         </div>
@@ -80,6 +82,15 @@
 import { ref } from 'vue'
 import InputText from 'primevue/inputtext'
 import Badge from 'primevue/badge'
+
+// Props
+interface Props {
+  collapsed?: boolean
+}
+
+const props = withDefaults(defineProps<Props>(), {
+  collapsed: false
+})
 
 // State
 const searchQuery = ref('')
@@ -116,24 +127,39 @@ const primaryMenuItems = ref([
   }
 ])
 
-const networkItems = ref([
+const starredItems = ref([
   {
-    key: 'frontend',
-    label: 'Front-End Developers',
-    initial: '✱',
-    color: '#8B5CF6'
+    key: 'key-metrics',
+    label: 'Key Metrics',
+    icon: '🔥'
   },
   {
-    key: 'backend',
-    label: 'Back-End Developers',
-    initial: '🔧',
-    color: '#F59E0B'
+    key: 'priority-updates',
+    label: 'Priority Updates',
+    icon: '#'
+  }
+])
+
+const managementItems = ref([
+  {
+    key: 'subscription-plans',
+    label: 'Subscription Plans',
+    icon: '⭐'
   },
   {
-    key: 'uiux',
-    label: 'UI/UX Designers',
-    initial: '◉',
-    color: '#10B981'
+    key: 'goal-tracking',
+    label: 'Goal Tracking',
+    icon: '🎯'
+  },
+  {
+    key: 'celebrations',
+    label: 'Celebrations',
+    icon: '🎉'
+  },
+  {
+    key: 'integrations',
+    label: 'Integrations',
+    icon: '#'
   }
 ])
 
@@ -195,5 +221,15 @@ button:focus {
 /* Smooth transitions */
 * {
   transition: all 0.2s ease;
+}
+
+/* Sidebar item hover effects with subtle outline */
+.sidebar-item:hover {
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.05);
+  transform: translateY(-1px);
+}
+
+.dark .sidebar-item:hover {
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1);
 }
 </style>

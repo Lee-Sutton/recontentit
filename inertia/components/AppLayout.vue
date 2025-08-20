@@ -1,70 +1,70 @@
 <template>
-  <div class="h-screen flex bg-gray-50 dark:bg-gray-950">
-    <!-- Mobile Sidebar Drawer -->
-    <Drawer v-model:visible="sidebarVisible" position="left" class="lg:hidden">
-      <template #container>
-        <AppSidebar />
-      </template>
-    </Drawer>
+  <div class="h-screen flex flex-col bg-gray-50 dark:bg-gray-950">
+    <!-- Top Header Bar -->
+    <header class="bg-white dark:bg-gray-900 border-b border-gray-200 dark:border-gray-700 px-4 py-3 flex items-center justify-between w-full z-10">
+      <!-- Left section with burger menu and logo -->
+      <div class="flex items-center gap-4">
+        <!-- Burger Menu -->
+        <Button 
+          icon="pi pi-bars" 
+          text
+          severity="secondary"
+          size="small"
+          @click="toggleSidebar"
+        />
+        
+        <!-- Logo -->
+        <div class="flex items-center gap-3">
+          <div class="w-8 h-8 bg-black dark:bg-white rounded-lg flex items-center justify-center">
+            <span class="text-white dark:text-black font-bold text-sm">R</span>
+          </div>
+          <span class="text-lg font-semibold text-gray-900 dark:text-white">ReContentIt</span>
+        </div>
+      </div>
+      
+      <!-- Right section with actions -->
+      <div class="flex items-center gap-3">
+        <!-- Notifications -->
+        <Button 
+          icon="pi pi-bell" 
+          text 
+          severity="secondary"
+          size="small"
+          @click="showNotifications"
+        />
 
-    <!-- Desktop Sidebar -->
-    <div class="hidden lg:flex shrink-0">
-      <AppSidebar />
-    </div>
+        <!-- User Avatar -->
+        <Avatar 
+          image="https://primefaces.org/cdn/primevue/images/avatar/amyelsner.png" 
+          shape="circle" 
+          size="normal"
+          class="cursor-pointer"
+          @click="toggleUserMenu"
+        />
+
+        <Menu 
+          ref="userMenu" 
+          id="user_menu" 
+          :model="userMenuItems" 
+          popup 
+        />
+      </div>
+    </header>
 
     <!-- Main Content Area -->
-    <div class="flex-1 flex flex-col min-w-0">
-      <!-- Minimal Top Bar -->
-      <header class="bg-white dark:bg-gray-900 border-b border-gray-200 dark:border-gray-800 px-6 py-3">
-        <div class="flex items-center justify-between">
-          <!-- Mobile Menu Button -->
-          <Button 
-            v-if="!sidebarVisible"
-            icon="pi pi-bars" 
-            text
-            severity="secondary"
-            size="small"
-            class="lg:hidden"
-            @click="sidebarVisible = true"
-          />
-
-          <!-- Page Title -->
-          <h1 class="text-lg font-semibold text-gray-900 dark:text-white lg:ml-0 ml-4">
-            {{ pageTitle }}
-          </h1>
-
-          <!-- Header Actions -->
-          <div class="flex items-center gap-3">
-            <!-- Notifications -->
-            <Button 
-              icon="pi pi-bell" 
-              text 
-              severity="secondary"
-              size="small"
-              @click="showNotifications"
-            />
-
-            <!-- User Avatar -->
-            <Avatar 
-              image="https://primefaces.org/cdn/primevue/images/avatar/amyelsner.png" 
-              shape="circle" 
-              size="normal"
-              class="cursor-pointer"
-              @click="toggleUserMenu"
-            />
-
-            <Menu 
-              ref="userMenu" 
-              id="user_menu" 
-              :model="userMenuItems" 
-              popup 
-            />
-          </div>
-        </div>
-      </header>
+    <div class="flex-1 flex bg-gray-50 dark:bg-gray-950 overflow-hidden">
+      <!-- Collapsible Sidebar -->
+      <div 
+        :class="[
+          'bg-white dark:bg-gray-900 border-r border-gray-200 dark:border-gray-700 transition-all duration-300 ease-in-out shrink-0 overflow-hidden',
+          sidebarCollapsed ? 'w-16' : 'w-64'
+        ]"
+      >
+        <AppSidebar :collapsed="sidebarCollapsed" />
+      </div>
 
       <!-- Main Content -->
-      <main class="flex-1 overflow-auto bg-white dark:bg-gray-900">
+      <main class="flex-1 overflow-auto bg-gray-50 dark:bg-gray-950">
         <div class="p-8">
           <slot />
         </div>
@@ -92,6 +92,7 @@ const props = withDefaults(defineProps<Props>(), {
 
 // State
 const sidebarVisible = ref(false)
+const sidebarCollapsed = ref(false)
 const userMenu = ref()
 
 const userMenuItems = ref([
@@ -122,6 +123,10 @@ const userMenuItems = ref([
 ])
 
 // Methods
+const toggleSidebar = () => {
+  sidebarCollapsed.value = !sidebarCollapsed.value
+}
+
 const toggleUserMenu = (event: Event) => {
   userMenu.value.toggle(event)
 }
