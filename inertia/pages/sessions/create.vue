@@ -17,7 +17,7 @@ const form = useForm({
 });
 
 const authSchema = z.object({
-  email: z.string({message: 'Username is required'}).email(),
+  email: z.string({message: 'Email is required'}).email(),
   password: z.string({message: 'Password is required'}).min(8, "Password must be at least 8 characters"),
 })
 
