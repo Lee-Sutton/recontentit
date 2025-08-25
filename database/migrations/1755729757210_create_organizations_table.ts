@@ -1,7 +1,7 @@
 import { BaseSchema } from '@adonisjs/lucid/schema'
 
 export default class extends BaseSchema {
-  protected tableName = 'create_organizations'
+  protected tableName = 'organizations'
 
   async up() {
     this.schema.createTable(this.tableName, (table) => {
@@ -23,4 +23,3 @@ export default class extends BaseSchema {
     this.schema.dropTable(this.tableName)
   }
 }
-

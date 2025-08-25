@@ -61,7 +61,7 @@ const submit = (values: z.infer<typeof authSchema>) => {
       </p>
     </div>
     <div class="gap-4">
-        <Form v-slot="$form" :initialValues :resolver @submit="submit" class="gap-4 w-full">
+        <Form v-slot="$form" :resolver @submit="submit" class="gap-4 w-full">
             <div class="flex flex-col mt-4">
                 <InputText name="email" type="text" placeholder="Email" fluid />
                 <Message v-if="$form.email?.invalid" severity="error" size="small" variant="simple">{{ $form.email.error?.message }}</Message>
