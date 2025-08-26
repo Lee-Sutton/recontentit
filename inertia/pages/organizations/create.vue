@@ -5,9 +5,12 @@ import AuthLayout from '@/layouts/auth.vue'
 import { zodResolver } from '@primevue/forms/resolvers/zod'
 import { z } from 'zod'
 import { FormSubmitEvent } from '@primevue/forms'
+import FormInputText from '@/components/forms/FormTextInput.vue';
+
+type Errors = {[key: string]: string}
 
 defineOptions({ layout: AuthLayout })
-defineProps<{ errors?: string | string[] }>()
+defineProps<{ errors?: Errors }>()
 
 const loading = ref(false)
 
@@ -23,11 +26,10 @@ const orgSchema = z.object({
 const resolver = zodResolver(orgSchema)
 
 const submit = (event: FormSubmitEvent) => {
-  loading.value = true
-  console.log(event.values)
-  const form = useForm(event.values)
+  if(!event.valid) return;
 
-  console.log(form)
+  loading.value = true
+  const form = useForm(event.values)
 
   form.clearErrors()
 
@@ -59,44 +61,22 @@ const submit = (event: FormSubmitEvent) => {
     <div class="gap-4">
       <Form v-slot="$form"  :resolver @submit="submit" class="gap-4 w-full">
         <div class="flex flex-col mt-4">
-          <InputText name="name" type="text" placeholder="Organization Name" fluid />
-          <Message v-if="$form.name?.invalid" severity="error" size="small" variant="simple">{{
-            $form.name.error?.message
-          }}</Message>
+          <FormInputText :form="$form" :errors="errors" field="name" type="text" placeholder="Organization Name" fluid/>
         </div>
         <div class="flex flex-col mt-4">
-          <InputText name="street" type="text" placeholder="Street Address" fluid />
-          <Message v-if="$form.street?.invalid" severity="error" size="small" variant="simple">{{
-            $form.street.error?.message
-          }}</Message>
+          <FormInputText :form="$form" :errors="errors" field="street" type="text" placeholder="Street Address" fluid/>
         </div>
         <div class="flex flex-col mt-4">
-          <InputText name="city" type="text" placeholder="City" fluid />
-          <Message v-if="$form.city?.invalid" severity="error" size="small" variant="simple">{{
-            $form.city.error?.message
-          }}</Message>
+          <FormInputText :form="$form" :errors="errors" field="city" type="text" placeholder="City" fluid/>
         </div>
         <div class="flex flex-col mt-4">
-          <InputText name="region" type="text" placeholder="Region/State" fluid />
-          <Message v-if="$form.region?.invalid" severity="error" size="small" variant="simple">{{
-            $form.region.error?.message
-          }}</Message>
+          <FormInputText :form="$form" :errors="errors" field="region" type="text" placeholder="Region/State" fluid/>
         </div>
         <div class="flex flex-col mt-4">
-          <InputText name="country" type="text" placeholder="Country" fluid />
-          <Message v-if="$form.country?.invalid" severity="error" size="small" variant="simple">{{
-            $form.country.error?.message
-          }}</Message>
+          <FormInputText :form="$form" :errors="errors" field="country" type="text" placeholder="Country" fluid/>
         </div>
         <div class="flex flex-col mt-4">
-          <InputText name="postalCode" type="text" placeholder="Postal Code" fluid />
-          <Message
-            v-if="$form.postalCode?.invalid"
-            severity="error"
-            size="small"
-            variant="simple"
-            >{{ $form.postalCode.error?.message }}</Message
-          >
+          <FormInputText :form="$form" :errors="errors" field="postalCode" type="text" placeholder="Postal Code" />
         </div>
         <Button
           class="w-full mt-4"
