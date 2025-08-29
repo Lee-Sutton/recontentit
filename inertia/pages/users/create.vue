@@ -5,9 +5,11 @@ import AuthLayout from '@/layouts/auth.vue'
 import { zodResolver } from '@primevue/forms/resolvers/zod'
 import { z } from 'zod'
 import { FormSubmitEvent } from '@primevue/forms'
+import GeneralError from '@/components/forms/GeneralError.vue'
+import type { Errors } from '@/types/errors'
 
 defineOptions({ layout: AuthLayout })
-defineProps<{ errors?: string | string[] }>()
+defineProps<{ errors?: Errors }>()
 
 const loading = ref(false)
 
@@ -50,6 +52,10 @@ const submit = (event: FormSubmitEvent) => {
       <h1 class="text-3xl font-bold">Sign up</h1>
       <p class="text-balance text-muted-foreground">Create your account</p>
     </div>
+
+    <!-- General Error Display -->
+    <GeneralError :errors="errors"/>
+
     <div class="gap-4">
       <Form v-slot="$form" :resolver @submit="submit" class="gap-4 w-full">
         <div class="flex flex-col mt-4">
