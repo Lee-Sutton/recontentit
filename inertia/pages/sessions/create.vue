@@ -6,18 +6,13 @@ import { zodResolver } from '@primevue/forms/resolvers/zod'
 import { z } from 'zod'
 import type { Errors } from '@/types/errors'
 import GeneralError from '@/components/forms/GeneralError.vue'
+import { FormSubmitEvent } from '@primevue/forms'
 
 defineOptions({ layout: AuthLayout })
 defineProps<{ errors?: Errors | string[] }>()
 
 const loading = ref(false)
 
-
-// Use Inertia's useForm to properly handle form submission
-const form = useForm({
-  email: '',
-  password: '',
-})
 
 const authSchema = z.object({
   email: z.string({ message: 'Email is required' }).email(),
@@ -28,13 +23,12 @@ const authSchema = z.object({
 
 const resolver = zodResolver(authSchema)
 
-const submit = (values: z.infer<typeof authSchema>) => {
+const submit = (event: FormSubmitEvent) => {
   loading.value = true
-  form.clearErrors()
 
   // Update form values from the AutoForm values
-  form.email = values.email
-  form.password = values.password
+  const form = useForm(event.values);
+  form.clearErrors()
 
   // Using form.post will include the CSRF token automatically
   form.post('/login/', {
